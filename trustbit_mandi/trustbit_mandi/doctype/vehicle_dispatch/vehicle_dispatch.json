@@ -9,6 +9,8 @@
   "dispatch_date",
   "vehicle",
   "vehicle_type",
+  "transporter",
+  "transporter_name",
   "column_break_dispatch",
   "status",
   "driver_name",
@@ -69,6 +71,22 @@
    "fieldtype": "Data",
    "label": "Vehicle Type",
    "read_only": 1
+  },
+  {
+   "fieldname": "transporter",
+   "fieldtype": "Link",
+   "options": "Supplier",
+   "label": "Transporter",
+   "read_only": 1,
+   "fetch_from": "vehicle.transporter",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "transporter_name",
+   "fieldtype": "Data",
+   "label": "Transporter Name",
+   "read_only": 1,
+   "fetch_from": "vehicle.transporter_name"
   },
   {
    "fieldname": "column_break_dispatch",
@@ -256,7 +274,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-03-02 19:00:00.000000",
+ "modified": "2026-12-08 16:30:00.000000",
  "modified_by": "Administrator",
  "module": "Trustbit Mandi",
  "name": "Vehicle Dispatch",

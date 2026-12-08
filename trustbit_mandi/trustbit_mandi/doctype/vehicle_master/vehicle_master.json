@@ -10,8 +10,11 @@
   "vehicle_type",
   "capacity_kg",
   "column_break_main",
+  "transporter",
+  "transporter_name",
   "driver_name",
   "driver_mobile",
+  "driver_license",
   "owner_name",
   "is_active"
  ],
@@ -44,6 +47,22 @@
    "fieldtype": "Column Break"
   },
   {
+   "fieldname": "transporter",
+   "fieldtype": "Link",
+   "options": "Supplier",
+   "label": "Transporter",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "The transporter this truck belongs to: a Supplier with Is Transporter ticked."
+  },
+  {
+   "fieldname": "transporter_name",
+   "fieldtype": "Data",
+   "label": "Transporter Name",
+   "read_only": 1,
+   "fetch_from": "transporter.supplier_name"
+  },
+  {
    "fieldname": "driver_name",
    "fieldtype": "Data",
    "label": "Driver Name"
@@ -53,6 +72,11 @@
    "fieldtype": "Data",
    "label": "Driver Mobile",
    "options": "Phone"
+  },
+  {
+   "fieldname": "driver_license",
+   "fieldtype": "Data",
+   "label": "Driving Licence No"
   },
   {
    "fieldname": "owner_name",
@@ -68,7 +92,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-02-19 10:00:00.000000",
+ "modified": "2026-12-08 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Trustbit Mandi",
  "name": "Vehicle Master",
@@ -104,5 +128,6 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "track_changes": 1
+ "track_changes": 1,
+ "search_fields": "transporter_name"
 }
