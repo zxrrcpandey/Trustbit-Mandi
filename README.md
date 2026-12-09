@@ -31,7 +31,10 @@ serves both.
 - **Reports:** Mandi Purchase Report, Mandi Payment Report, Mandi Tax Report, Mandi All In One
   Report, Deal Ledger, Deal Price List Ledger, Deal Delivery Report, Current Stock, Mandi Stock
   Ledger.
+- **Dashboards** (v16): *Mandi Purchases* and *Mandi Payments and Tax* (see "Dashboards").
 - **Desk:** the *Mandi* workspace, with launcher icon, desktop tiles and grouped sidebar on v16.
+  From Frappe 16.51 the left menu is the `Sidebar` file `trustbit_mandi/sidebar/mandi/mandi.json`;
+  the older `workspace_sidebar/mandi.json` is kept for earlier v16 releases.
 
 ### Installation
 
@@ -93,6 +96,27 @@ The Mandi Purchase Report also shows **Nos. (KG)** and **Total Bags** = Actual B
 KG of Bag (60 when the purchase has none), rounded half up: 20 bags and 150 kg at 60 kg a bag are
 22.5, shown as 23. The total row applies the same formula to the column totals and rounds once, so
 it can differ from adding up the rounded rows.
+
+### Dashboards
+
+Two desk pages under *Dashboard* in the Mandi menu, for the last 7, 14 or 30 days:
+
+| Page | Main figure | Ring | Also |
+|---|---|---|---|
+| `mandi-dashboard` Mandi Purchases | quintals bought, per day | paid, of what the purchases cost | purchases still to be paid with their amount; number of purchases and net amount; bought by grain; the purchases to pay, oldest first |
+| `mandi-payments-dashboard` Mandi Payments and Tax | amount paid to farmers, per day | tax deposit used up by purchases | mandi tax and nirashrit tax charged; paid by payment mode; the latest payments |
+
+The tax ring follows the Mandi Tax Report: every Tax Payment Record deposit against the tax of every
+purchase, whatever the period chosen (the paid and balance figures kept on each purchase are running
+figures and are not added up). Above 100 % means more tax is due than was deposited.
+
+The pages open for System Manager, Stock Manager and Mandi Accounts, and every figure is read with
+the login's own rights: without read on Grain Purchase a login is refused. The figures are in
+`trustbit_mandi/dashboards.py`, the shared helpers in `trustbit_mandi/dash_kit.py`.
+
+The pages are drawn by the Trustbit dashboard template (`trustbit.dashboard`), which the app
+Trustbit Procure loads on the desk. On a site without that app a page says so in words and shows
+nothing else; the rest of this app does not need it.
 
 ### More detail
 
