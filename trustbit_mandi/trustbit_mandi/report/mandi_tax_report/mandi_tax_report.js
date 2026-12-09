@@ -41,48 +41,80 @@ frappe.query_reports["Mandi Tax Report"] = {
 	]
 };
 
+// Print PDF: the table is built from the report's own columns and rows, not copied from the screen.
+// Frappe 16 draws the grid with positioned <div>s, only the rows near the view, and its headings in a
+// separate block, so a copy printed as one narrow column of overlapping text without headings.
+// The rows come in the grid's order (its sort and quick filters apply); hidden columns are left out.
 function print_report_pdf(report, title) {
-	let filters = report.get_values();
-	let filter_text = [];
-	if (filters.from_date) filter_text.push("From: " + filters.from_date);
-	if (filters.to_date) filter_text.push("To: " + filters.to_date);
-	Object.keys(filters).forEach(function(k) {
-		if (k !== "from_date" && k !== "to_date" && filters[k]) {
-			filter_text.push(k.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()) + ": " + filters[k]);
-		}
-	});
-
-	let data_table = document.querySelector(".dt-scrollable") || document.querySelector(".datatable");
-	if (!data_table) {
+	const columns = report.get_visible_columns ? report.get_visible_columns() : report.columns || [];
+	const rows = report.get_data_for_print ? report.get_data_for_print() : report.data || [];
+	if (!rows.length) {
 		frappe.msgprint(__("No report data to print. Please run the report first."));
 		return;
 	}
-	let table_html = data_table.querySelector("table")
-		? data_table.querySelector("table").outerHTML
-		: data_table.innerHTML;
 
-	let w = window.open();
-	w.document.write('<html><head><title>' + title + '</title>');
-	w.document.write('<style>');
-	w.document.write('@page { size: A4 landscape; margin: 8mm; }');
-	w.document.write('body { font-family: Arial, sans-serif; font-size: 11px; }');
-	w.document.write('.header { text-align: center; margin-bottom: 10px; }');
-	w.document.write('.header h2 { margin: 0; font-size: 16px; }');
-	w.document.write('.header p { margin: 3px 0; font-size: 11px; color: #555; }');
-	w.document.write('table { width: 100%; border-collapse: collapse; }');
-	w.document.write('th, td { border: 1px solid #333; padding: 4px 6px; font-size: 10px; }');
-	w.document.write('th { background: #e5e5e5; font-weight: bold; }');
-	w.document.write('td { text-align: right; }');
-	w.document.write('td:first-child, td:nth-child(2), td:nth-child(3) { text-align: left; }');
-	w.document.write('.footer { margin-top: 10px; font-size: 9px; color: #888; text-align: right; }');
-	w.document.write('</style></head><body>');
-	w.document.write('<div class="header">');
-	w.document.write('<h2>' + title + '</h2>');
-	if (filter_text.length) w.document.write('<p>' + filter_text.join(" | ") + '</p>');
-	w.document.write('</div>');
-	w.document.write(table_html);
-	w.document.write('<div class="footer">Printed on: ' + frappe.datetime.now_datetime() + '</div>');
-	w.document.write('</body></html>');
+	const plain = (html) => $("<div>").html(html == null ? "" : String(html)).text().trim();
+	const esc = (text) => frappe.utils.escape_html(text);
+	const numeric = ["Int", "Float", "Currency", "Percent"];
+
+	// Filters as on the screen: the filter's own label and its value as shown.
+	const filters = report.get_values() || {};
+	const filter_text = Object.keys(filters)
+		.filter((k) => !frappe.utils.is_empty(filters[k]))
+		.map((k) => {
+			const f = report.get_filter && report.get_filter(k);
+			const df = f ? f.df : { fieldtype: "Data", label: k };
+			return __(df.label) + ": " + plain(frappe.format(filters[k], df));
+		});
+
+	const head = columns
+		.map((c) => `<th class="${numeric.includes(c.fieldtype) ? "num" : ""}">${esc(plain(c.label || c.name))}</th>`)
+		.join("");
+
+	const body = rows
+		.map((row) => {
+			const cells = columns.map((c) => {
+				const raw = row[c.fieldname];
+				let text = "";
+				if (raw !== undefined && raw !== null && raw !== "") {
+					text = plain(frappe.format(raw, c, { for_print: true, always_show_decimals: true }, row));
+				}
+				return { text, num: numeric.includes(c.fieldtype) };
+			});
+			const is_total = row.is_total_row || cells.some((cell) => /^total$/i.test(cell.text));
+			return `<tr class="${is_total ? "total" : ""}">` +
+				cells.map((cell) => `<td class="${cell.num ? "num" : ""}">${esc(cell.text)}</td>`).join("") +
+				"</tr>";
+		})
+		.join("");
+
+	const font = columns.length > 20 ? 7 : columns.length > 14 ? 8.5 : 10;
+	const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+		@page { size: A4 landscape; margin: 8mm; }
+		body { font-family: Arial, sans-serif; font-size: ${font}px; margin: 0; }
+		.header { text-align: center; margin-bottom: 8px; }
+		.header h2 { margin: 0; font-size: 16px; }
+		.header p { margin: 3px 0; font-size: 11px; color: #444; }
+		table { width: 100%; border-collapse: collapse; }
+		thead { display: table-header-group; }
+		tr { page-break-inside: avoid; }
+		th, td { border: 1px solid #333; padding: 3px 4px; text-align: left; vertical-align: top; }
+		th { background: #e5e5e5; font-weight: bold; }
+		.num { text-align: right; white-space: nowrap; }
+		tr.total td { font-weight: bold; background: #f2f2f2; }
+		.footer { margin-top: 8px; font-size: 9px; color: #888; text-align: right; }
+		</style></head><body>
+		<div class="header"><h2>${esc(title)}</h2>${filter_text.length ? `<p>${esc(filter_text.join(" | "))}</p>` : ""}</div>
+		<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
+		<div class="footer">${esc(__("Printed on"))}: ${esc(frappe.datetime.str_to_user(frappe.datetime.now_datetime()))}</div>
+		</body></html>`;
+
+	const w = window.open();
+	if (!w) {
+		frappe.msgprint(__("The browser blocked the print window. Please allow pop-ups for this site."));
+		return;
+	}
+	w.document.write(html);
 	w.document.close();
-	setTimeout(function() { w.print(); }, 500);
+	setTimeout(() => w.print(), 500);
 }
