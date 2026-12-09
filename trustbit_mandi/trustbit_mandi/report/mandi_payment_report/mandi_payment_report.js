@@ -31,6 +31,12 @@ frappe.query_reports["Mandi Payment Report"] = {
 			"default": frappe.datetime.get_today()
 		},
 		{
+			"fieldname": "as_flag",
+			"label": __("A/S"),
+			"fieldtype": "Select",
+			"options": "\nA\nS"
+		},
+		{
 			"fieldname": "payment_status",
 			"label": __("Payment Status"),
 			"fieldtype": "Select",

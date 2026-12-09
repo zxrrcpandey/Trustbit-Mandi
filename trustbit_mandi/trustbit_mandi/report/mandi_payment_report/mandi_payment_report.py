@@ -19,6 +19,7 @@ def get_columns():
 		{"fieldname": "sno", "label": _("S.No."), "fieldtype": "Int", "width": 50},
 		{"fieldname": "contract_date", "label": _("Contract Date"), "fieldtype": "Date", "width": 100},
 		{"fieldname": "contract_number", "label": _("Contract No."), "fieldtype": "Data", "width": 120},
+		{"fieldname": "as_flag", "label": _("A/S"), "fieldtype": "Data", "width": 50},
 		{"fieldname": "farmer_name", "label": _("Farmer Name"), "fieldtype": "Data", "width": 130},
 		{"fieldname": "address", "label": _("Address"), "fieldtype": "Data", "width": 100},
 		{"fieldname": "phone_number", "label": _("Phone"), "fieldtype": "Data", "width": 100},
@@ -52,6 +53,11 @@ def get_data(filters):
 	conditions = ["docstatus < 2", "pay_date >= %s", "pay_date <= %s"]
 	values = [from_date, to_date]
 
+	as_flag = filters.get("as_flag")
+	if as_flag:
+		conditions.append("as_flag = %s")
+		values.append(as_flag)
+
 	if payment_status:
 		conditions.append("payment_status = %s")
 		values.append(payment_status)
@@ -68,6 +74,7 @@ def get_data(filters):
 		SELECT
 			contract_date,
 			contract_number,
+			as_flag,
 			farmer_name,
 			address,
 			phone_number,

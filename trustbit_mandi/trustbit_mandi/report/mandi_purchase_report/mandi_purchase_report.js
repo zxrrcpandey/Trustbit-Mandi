@@ -33,6 +33,12 @@ frappe.query_reports["Mandi Purchase Report"] = {
 			"reqd": 1
 		},
 		{
+			"fieldname": "as_flag",
+			"label": __("A/S"),
+			"fieldtype": "Select",
+			"options": "\nA\nS"
+		},
+		{
 			"fieldname": "farmer_name",
 			"label": __("Farmer Name"),
 			"fieldtype": "Data"

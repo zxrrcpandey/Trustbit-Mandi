@@ -24,6 +24,7 @@ def get_columns():
 		{"fieldname": "phone_number", "label": _("Phone"), "fieldtype": "Data", "width": 100},
 		{"fieldname": "contract_date", "label": _("Contract Date"), "fieldtype": "Date", "width": 100},
 		{"fieldname": "contract_number", "label": _("Contract No."), "fieldtype": "Data", "width": 120},
+		{"fieldname": "as_flag", "label": _("A/S"), "fieldtype": "Data", "width": 50},
 		{"fieldname": "expected_bag", "label": _("Exp. Bag"), "fieldtype": "Int", "width": 70},
 		{"fieldname": "transaction_no", "label": _("Transaction No."), "fieldtype": "Data", "width": 140},
 		{"fieldname": "actual_bag", "label": _("Actual Bag"), "fieldtype": "Float", "width": 80},
@@ -43,6 +44,11 @@ def get_data(filters):
 	conditions = ["docstatus < 2", "contract_date >= %s", "contract_date <= %s"]
 	values = [from_date, to_date]
 
+	as_flag = filters.get("as_flag")
+	if as_flag:
+		conditions.append("as_flag = %s")
+		values.append(as_flag)
+
 	if farmer_name:
 		conditions.append("farmer_name LIKE %s")
 		values.append("%" + farmer_name + "%")
@@ -54,6 +60,7 @@ def get_data(filters):
 			phone_number,
 			contract_date,
 			contract_number,
+			as_flag,
 			expected_bag,
 			transaction_no,
 			actual_bag,
