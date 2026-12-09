@@ -243,6 +243,7 @@
    "read_only": 1
   },
   {
+   "collapsible": 1,
    "fieldname": "section_tax",
    "fieldtype": "Section Break",
    "label": "Tax Calculation"
@@ -417,7 +418,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-22 13:00:00.000000",
+ "modified": "2026-12-09 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Trustbit Mandi",
  "name": "Grain Purchase",
