@@ -70,6 +70,7 @@ function print_report_pdf(report, title) {
 	const plain = (html) => $("<div>").html(html == null ? "" : String(html)).text().trim();
 	const esc = (text) => frappe.utils.escape_html(text);
 	const numeric = ["Int", "Float", "Currency", "Percent"];
+	const cls = (c) => (numeric.includes(c.fieldtype) ? "num" : ["Date", "Datetime"].includes(c.fieldtype) ? "nowrap" : "");
 
 	// Filters as on the screen: the filter's own label and its value as shown.
 	const filters = report.get_values() || {};
@@ -82,7 +83,7 @@ function print_report_pdf(report, title) {
 		});
 
 	const head = columns
-		.map((c) => `<th class="${numeric.includes(c.fieldtype) ? "num" : ""}">${esc(plain(c.label || c.name))}</th>`)
+		.map((c) => `<th class="${cls(c)}">${esc(plain(c.label || c.name))}</th>`)
 		.join("");
 
 	const body = rows
@@ -93,11 +94,11 @@ function print_report_pdf(report, title) {
 				if (raw !== undefined && raw !== null && raw !== "") {
 					text = plain(frappe.format(raw, c, { for_print: true, always_show_decimals: true }, row));
 				}
-				return { text, num: numeric.includes(c.fieldtype) };
+				return { text, cls: cls(c) };
 			});
 			const is_total = row.is_total_row || cells.some((cell) => /^total$/i.test(cell.text));
 			return `<tr class="${is_total ? "total" : ""}">` +
-				cells.map((cell) => `<td class="${cell.num ? "num" : ""}">${esc(cell.text)}</td>`).join("") +
+				cells.map((cell) => `<td class="${cell.cls}">${esc(cell.text)}</td>`).join("") +
 				"</tr>";
 		})
 		.join("");
@@ -115,6 +116,7 @@ function print_report_pdf(report, title) {
 		th, td { border: 1px solid #333; padding: 3px 4px; text-align: left; vertical-align: top; }
 		th { background: #e5e5e5; font-weight: bold; }
 		.num { text-align: right; white-space: nowrap; }
+		.nowrap { white-space: nowrap; }
 		tr.total td { font-weight: bold; background: #f2f2f2; }
 		.footer { margin-top: 8px; font-size: 9px; color: #888; text-align: right; }
 		</style></head><body>
