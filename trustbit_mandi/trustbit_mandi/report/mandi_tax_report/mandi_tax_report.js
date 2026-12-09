@@ -46,12 +46,13 @@ frappe.query_reports["Mandi Tax Report"] = {
 // separate block, so a copy printed as one narrow column of overlapping text without headings.
 // The rows come in the grid's order (its sort and quick filters apply); hidden columns are left out.
 function print_report_pdf(report, title) {
-	const columns = report.get_visible_columns ? report.get_visible_columns() : report.columns || [];
-	const rows = report.get_data_for_print ? report.get_data_for_print() : report.data || [];
-	if (!rows.length) {
+	// With no rows Frappe draws no grid, and its print helpers need one.
+	if (!report.datatable || !(report.data || []).length) {
 		frappe.msgprint(__("No report data to print. Please run the report first."));
 		return;
 	}
+	const columns = report.get_visible_columns();
+	const rows = report.get_data_for_print();
 
 	const plain = (html) => $("<div>").html(html == null ? "" : String(html)).text().trim();
 	const esc = (text) => frappe.utils.escape_html(text);
