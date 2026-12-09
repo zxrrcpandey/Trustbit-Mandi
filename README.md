@@ -11,13 +11,23 @@ serves both.
 
 - **Grain Purchase** (users often call it "Mandi Purchase"): weight, amount, hamali, mandi tax and
   nirashrit tax calculated from masters; payment status and balance. Amounts round half up
-  (0.49 → 0, 0.50 → 1) on the form and on the server alike.
+  (0.49 → 0, 0.50 → 1) on the form and on the server alike. Its list opens in **Report view**,
+  with *From Date* and *To Date* boxes that filter on the Contract Date (both may be left empty,
+  or one of them). An **Address** is required on a new purchase and on an ordinary edit; Confirm
+  Payment and Reverse Payment still work on older purchases saved without one.
 - **Masters:** Mandi Tax Type (with a Tax Category and one *Is Default* per category), Hamali Rate
   Master and History, Mandi Bank and Mandi Bank Master, Package Bag Master, Vehicle Master.
+  A Vehicle Master truck may name its **Transporter** (an ERPNext Supplier with *Is Transporter*;
+  a disabled or non-transporter supplier is refused) and keeps its driver's name, mobile and
+  **Driving Licence No** (in capitals). Vehicle Dispatch shows the truck's transporter.
 - **Tax Payment Record** and **PPS Entry**.
 - **Sales side:** Deal, Deal Price List (and Area), Deal Delivery, Vehicle Dispatch with loading,
   payments and petrol coupon.
-- **Mandi Stock Entry**, posting to ERPNext Stock Entry.
+- **Mandi Stock Entry**, posting to ERPNext Stock Entry. A Deal Delivery or Mandi Stock Entry is
+  submitted only when its ERPNext Stock Entry is: an item that is not a stock item, more than ERPNext
+  holds, or a delivery with no item is refused with ERPNext's reason, and a cancel likewise. Another
+  app may say which stock a row moves through the hook `mandi_stock_line` (a list of dotted paths to
+  functions of item, pack weight in kg and quantity); by default the item itself, by the kg.
 - **Reports:** Mandi Purchase Report, Mandi Payment Report, Mandi Tax Report, Mandi All In One
   Report, Deal Ledger, Deal Price List Ledger, Deal Delivery Report, Current Stock, Mandi Stock
   Ledger.
@@ -66,7 +76,8 @@ second person sees the database's own message, "Record has changed since last re
 confirmed".
 
 ```bash
-bench --site $SITE execute trustbit_mandi.rehearsals.payment.run    # 41 cases, rolled back
+bench --site $SITE execute trustbit_mandi.rehearsals.payment.run    # 50 cases, rolled back
+bench --site $SITE execute trustbit_mandi.rehearsals.stock.run      # 11 cases, rolled back
 ```
 
 The rehearsal does the thing the right way and then tries each wrong way. It does not run the
@@ -77,6 +88,11 @@ list's bulk update, which commits by itself and cannot be rolled back.
 The Mandi Purchase Report and the Mandi Payment Report each end in **one** bold total row, added
 by the report itself. Leave the Report's *Add Total Row* option switched off: Frappe's automatic
 total would add the report's own total row to the rows above it and show a second, doubled line.
+
+The Mandi Purchase Report also shows **Nos. (KG)** and **Total Bags** = Actual Bag + Nos. (KG) ÷
+KG of Bag (60 when the purchase has none), rounded half up: 20 bags and 150 kg at 60 kg a bag are
+22.5, shown as 23. The total row applies the same formula to the column totals and rounds once, so
+it can differ from adding up the rounded rows.
 
 ### More detail
 
